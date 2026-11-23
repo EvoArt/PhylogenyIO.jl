@@ -3,6 +3,7 @@
 [![Docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://evoart.github.io/PhylogenyIO.jl/stable/)
 [![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://evoart.github.io/PhylogenyIO.jl/dev/)
 [![CI](https://github.com/EvoArt/PhylogenyIO.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/EvoArt/PhylogenyIO.jl/actions/workflows/CI.yml)
+[![Coverage](https://codecov.io/gh/EvoArt/PhylogenyIO.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/EvoArt/PhylogenyIO.jl)
 
 A rooted phylogenetic tree type with readers and writers for Newick (including
 NHX and BEAST/MrBayes annotations) and Nexus trees blocks, plus common tree
