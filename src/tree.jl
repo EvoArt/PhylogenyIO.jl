@@ -421,12 +421,14 @@ function reroot(t::PhyloTree, outgroup)
     half = isnan(L) ? NaN : L / 2
     p = t.parent[o]
     function build(i, from, parent, len, data)
-        # skip the old root when it would have one child
+        # skip the old root when it would have one child; its two edges become
+        # one, which keeps the annotations (e.g. support) of both halves
         nbrs = filter(!=(from), adj[i])
         if i == t.root && length(nbrs) == 1
             nxt = nbrs[1]
             l2 = elen(i, nxt)
-            return build(nxt, i, parent, (isnan(len) ? 0.0 : len) + (isnan(l2) ? 0.0 : l2), data)
+            return build(nxt, i, parent, (isnan(len) ? 0.0 : len) + (isnan(l2) ? 0.0 : l2),
+                         merge(edata(i, nxt), data))
         end
         j = addnode!(out; parent, length=len, label=t.label[i])
         for (k, v) in data

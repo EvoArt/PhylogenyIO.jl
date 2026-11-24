@@ -116,6 +116,48 @@ using Random
         @test ntips(randtree(1)) == 1
     end
 
+    @testset "parser edge cases" begin
+        @test tipnames(readnewick(IOBuffer("(A,B);"))) == ["A", "B"]
+        @test length(readnewick(IOBuffer("(A,B);\n(C,D);"); all=true)) == 2
+        @test_throws ArgumentError parsenewick("(A,B));")
+        t = parsenewick("('it''s'[note[nested]]:[&rate=2]1.5,B[plain]:1);")
+        a = findnode(t, "it's")
+        @test getdata(t, a, :comment) == "note[nested]"
+        @test getdata(t, a, :rate) == 2.0
+        @test branchlength(t, a) == 1.5
+        @test getdata(t, findnode(t, "B"), :comment) == "plain"
+        @test_throws ArgumentError parsenewick("(A[open,B);")
+        @test_throws ArgumentError parsenewick("('open,B);")
+        @test_throws ArgumentError parsenewick("(A:x,B);")
+    end
+
+    @testset "node access and cladogram distances" begin
+        t = parsenewick("(((A:1,B:1):1,C:2):1,(D:1,E:1):2);")
+        a = findnode(t, "A")
+        @test parentnode(t, a) == mrca(t, "A", "B")
+        @test parentnode(t, rootnode(t)) == 0
+        @test nodeindex(t, a) == a
+        @test nodeindex(t, :A) == a
+        @test nodeindex(t, "A") == a
+        @test nodeindex(t, ("A", "B")) == mrca(t, "A", "B")
+        @test_throws BoundsError nodeindex(t, nnodes(t) + 1)
+        @test setdata!(t, a, :colour, "red") === t
+        @test getdata(t, a, :colour) == "red"
+        @test length(internalnodes(t)) == nnodes(t) - ntips(t)
+        @test first(internalnodes(t)) == rootnode(t)
+        d = rootdistance(t; cladogram=true)
+        @test d[rootnode(t)] == 0
+        @test all(d[i] == 3 for i in tips(t))                  # tips aligned
+        @test d[mrca(t, "D", "E")] >= 1
+        # rerooting on the root copies; annotations other than support move with nodes
+        c = reroot(t, rootnode(t))
+        @test writenewick(c) == writenewick(t) && c !== t
+        u = parsenewick("((A:1,B:1)[&rate=3]:1,(C:1,D:1)80:1);")
+        r = reroot(u, "A")
+        @test any(i -> getdata(r, i, :rate) == 3.0, 1:nnodes(r))
+        @test any(i -> getdata(r, i, :support) == 80.0, 1:nnodes(r))
+    end
+
     @testset "show" begin
         t = randtree(12; rng=Xoshiro(2))
         @test occursin("12 tips", sprint(show, t))
